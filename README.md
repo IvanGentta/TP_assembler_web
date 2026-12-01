@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ASCII Paint — 8086 Assembly (Web Edition)
 
-## Getting Started
+Aplicación web construida con **Next.js** que ejecuta de forma nativa en el navegador un programa de dibujo gráfico desarrollado íntegramente en **Assembler x86 (16 bits)** para MS-DOS, mediante emulación WebAssembly con **js-dos v8**.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Características del Proyecto
+
+### Programa en Assembler x86 (8086)
+
+- **Modo Gráfico VGA 12h:** Resolución de `640×480` píxeles a 16 colores mediante interrupciones de BIOS (`INT 10h`).
+- **Soporte de Mouse:** Detección de posición y estado de botones en tiempo real utilizando el driver de mouse de DOS (`INT 33h`).
+- **Rutina de Atención de Interrupción (ISR) Propia:** Vector `INT 60h` instalado dinámicamente (`AH=25h` / `AH=35h`) encargado de limpiar el lienzo de dibujo.
+- **Pinceles ASCII Configurables:** Selección de distintos caracteres de trazado, paleta de colores VGA y ajuste dinámico del tamaño del pincel.
+- **Arquitectura Modular:** Código separado en módulos (`main.asm`, `interfaz.asm` y rutinas auxiliares) compilado y enlazado con **TASM** y **TLINK**.
+
+### Entorno Web (Next.js + js-dos)
+
+- **Ejecución 100% Client-Side:** Emulación aislada en el navegador del usuario vía WebAssembly (`wdosbox.wasm`), sin procesos en el servidor.
+- **Inicio Automatizado:** Enganche al ciclo de vida del emulador (`ci-ready`) para lanzar `MAIN.EXE` de forma directa al cargar la página.
+- **Cabeceras de Aislamiento:** Configuración de `Cross-Origin-Opener-Policy` y `Cross-Origin-Embedder-Policy` para compatibilidad completa con `SharedArrayBuffer` y despliegues en **Vercel**.
+
+---
+
+## Estructura del Proyecto
+
+```text
+├── app/
+│   ├── globals.css
+│   ├── layout.tsx          # Metadatos y carga de hojas de estilo de js-dos
+│   └── page.tsx
+├── components/
+│   └── DosPlayer.tsx       # Wrapper cliente del emulador js-dos y auto-ejecución
+├── public/
+│   ├── js-dos/             # Binarios WebAssembly y scripts del motor DOSBox
+│   └── paint.jsdos         # Bundle comprimido con MAIN.EXE y configuración DOS
+├── next.config.ts
+└── package.json
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
